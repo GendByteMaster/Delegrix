@@ -1,12 +1,52 @@
 # Delegrix
 
-**Delegate intelligently. Execute safely. Verify everything.**
+**Give subagents clear ownership and verify their work before integrating it.**
 
-Delegrix is a portable, instruction-only **Agent Skill** for goal-driven agent orchestration and bounded AI subagent delegation. It helps a primary coding agent choose useful independent work, prepare precise worker assignments, avoid overlapping edits, verify worker handoffs, and integrate changes safely.
+Delegrix is an instruction-only Agent Skill for coding agents. It helps the primary agent decide when to delegate, split independent work into non-overlapping scopes, and check the combined diff and test results before accepting the work.
 
-> Delegrix does **not** provide a subagent runtime, launch permissions, model router, or background workers. Actual operations depend on the capabilities and approvals of the host agent.
+Delegrix does not launch subagents, supply a runtime, choose models, or grant permissions. Those actions depend on the host agent and the user's authorization.
 
-## How it fits
+## Quick Start: Codex
+
+Requires Node.js 18+, Git, and a Codex client that supports Agent Skills. From the project where you want to use Delegrix, install the pinned release:
+
+```bash
+npx --yes "github:GendByteMaster/Delegrix#v0.2.0" install --client codex
+npx --yes "github:GendByteMaster/Delegrix#v0.2.0" status --client codex
+```
+
+These commands install into `.agents/skills/delegrix/` in the current project. Check that `status` reports `installed v0.2.0`, restart Codex, then invoke `$delegrix`.
+
+If npm blocks Git-sourced packages (for example, npm 12 reports `EALLOWGIT`), use [Git + Node.js installation](docs/releases/v0.2.0.md#alternative-git--nodejs-eallowgit). You don't need to change your npm security policy.
+
+## First task: document and test a CLI behavior
+
+To try the example as written, run the Quick Start in a local checkout of Delegrix. The example changes only documentation and one test file.
+
+```text
+Use $delegrix to document how the Delegrix CLI status command behaves with and
+without the Skill installed, and add a test for the missing case.
+
+I authorize up to two subagents for this task only. Inspect the repository first.
+If the work is independent and the host supports delegation:
+- Worker 1 owns README.md only. Document status for an installed and missing Skill.
+- Worker 2 owns test/cli.test.js only. Test status in a project with no Skill installed.
+
+Do not change the CLI implementation. If delegation is unavailable or the work
+turns out to be coupled, do it sequentially. If you reuse this prompt without
+the authorization sentence, complete the work without spawning subagents.
+
+As the primary agent, review the combined diff, run npm test, and report which
+files changed, why you delegated or worked sequentially, and what the tests verified.
+```
+
+## Compatibility
+
+Delegrix is designed for Codex and other Agent Skills-capable clients. The installer targets Codex, Claude Code, and Cursor; installing a Skill is not proof of runtime compatibility. CI covers packaging, the installer CLI, and structural preflight checks. Live acceptance in Codex, Claude Code, and Cursor remains open in [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2). See [v0.2.0 release notes](docs/releases/v0.2.0.md) for verified scope and limitations.
+
+## Optional integrations
+
+Delegrix works on its own. Companion Skills are optional.
 
 - **[ForgeGuard](https://github.com/GendByteMaster/ForgeGuard)**: engineering guardrails, user authorization, risk gates, applicable goal policy, verification policy and delegation decision policy, when installed.
 - **[ForgeScope](https://github.com/GendByteMaster/ForgeScope)**: broad engineering reviews, issue prioritization and evidence-based findings; Delegrix can help partition authorized specialist review work.
@@ -30,25 +70,6 @@ Use a single logical goal within the current task. Native goal creation requires
 - [Bounded recovery](skills/delegrix/references/goal-recovery.md)
 
 A worker contributes to criteria; the primary agent verifies the integrated result. All mandatory criteria and applicable review/approval gates must pass. Default repair limits are two attempts per episode and four per goal, with stricter policies taking precedence.
-
-## Install
-
-For Codex, copy the `skills/delegrix/` directory to one of:
-
-- User-wide: `$HOME/.agents/skills/delegrix/`
-- Repository-local: `<repo>/.agents/skills/delegrix/`
-
-Verify `SKILL.md` exists at the resulting path, restart the agent session if needed, then invoke **`$delegrix`** in a compatible client. It can also be selected implicitly when the host supports Skill selection. The repository also ships a portable CLI installer. Installing it does not configure a runtime or grant subagent authorization.
-
-## Example
-
-```
-Use $delegrix to partition this authorized task into independent components,
-assign non-overlapping ownership, and integrate only evidence-backed work.
-You may use up to 3 subagents for this scope.
-```
-
-A worker assignment includes **objective, owned and forbidden scope, constraints, acceptance criteria, verification, and required handoff**. The primary agent checks actual diffs and test evidence before accepting a worker's output.
 
 ## Repository layout
 
@@ -116,9 +137,10 @@ The JSON flag `authorization.explicit` is only an *assertion* written in the pla
 - **v0.2.0**: release with documented runtime limitations for [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2); see [release notes](docs/releases/v0.2.0.md). Full runtime acceptance remains open.
 - Compatibility intent: Codex and Agent Skills-capable hosts; exact features depend on host support.
 - The pre-promotion candidate passed automated CI and two user-reported Copilot smoke scenarios, including a controlled recovery and independent review. Codex, Claude Code, Cursor and negative recovery acceptance remain open. No general production-readiness claim is made.
-## ForgeGuard-style CLI installation
 
-Install from GitHub (no npm registry publication needed):
+## Other installation options
+
+Use a global installation only when you want the Skill in all projects. The installer does not configure the subagent runtime or grant authorization. Install directly from GitHub without requiring npm registry publication:
 
 ```bash
 npx --yes --allow-git=all github:GendByteMaster/Delegrix install --client codex --global
@@ -133,7 +155,7 @@ For the previous published baseline, install reproducibly:
 npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.1.0 install --client codex --global
 ```
 
-For v0.2.0, after the tag is published, pin `github:GendByteMaster/Delegrix#v0.2.0` for reproducible installation.
+Pin `github:GendByteMaster/Delegrix#v0.2.0` for a reproducible installation.
 
 After optional npm publication: `npx @gendbytemaster/delegrix install --client codex --global`.
 
@@ -157,7 +179,7 @@ For an existing managed project installation, use `node "$src/bin/delegrix.js" u
 Use the `update` command to refresh an **existing** Delegrix Skill from the source package currently invoked:
 
 ```powershell
-# Latest repository default branch (after the PR is merged):
+# Latest repository default branch:
 npx --yes --allow-git=all github:GendByteMaster/Delegrix update --client codex --global
 
 # Preview file changes without writing:
@@ -167,7 +189,7 @@ npx --yes --allow-git=all github:GendByteMaster/Delegrix update --client codex -
 npx --yes --allow-git=all github:GendByteMaster/Delegrix status --client codex --global
 ```
 
-To update from the published v0.2.0 tag (once available):
+To update from the v0.2.0 tag:
 
 ```powershell
 npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.2.0" update --client codex --global
@@ -176,6 +198,10 @@ npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.2.0" update --clien
 `update` verifies that the installation belongs to Delegrix, compares shipped files, refreshes changed managed files and leaves unrelated files in the Skill directory untouched. It refuses missing or unmanaged installations (use `install` for first-time setup), and refuses symbolic-link traversal. `--dry-run` previews the operation. Restart the coding-agent session after updating.
 
 **Source semantics:** the CLI does not poll GitHub or self-upgrade a permanently installed npm executable. To fetch newer source, invoke `npx --yes --allow-git=all github:GendByteMaster/Delegrix ...`, optionally pinning a branch/tag. Using `delegrix update` with a globally installed CLI only reapplies the version already packaged with that CLI. Updates may overwrite user edits to shipped Skill files; keep custom policy in the repository's own instructions, not inside managed Skill files.
+
+## Manual installation
+
+Copy the complete `skills/delegrix/` directory into `<repo>/.agents/skills/delegrix/` (project-local) or `$HOME/.agents/skills/delegrix/` (user-wide). Confirm that `SKILL.md` exists there and restart your Codex session.
 
 ## Release process
 
