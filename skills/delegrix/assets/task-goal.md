@@ -19,7 +19,7 @@ Goal:
 - Never create a separate task, chat, thread, worktree or worker solely for goal definition/storage.
 - A Goal does not grant permission to launch subagents, bypass risks, merge, release or deploy.
 - For substantial or explicit goal-backed work, use [goal definition](../references/goal-definition.md), [lifecycle](../references/goal-lifecycle.md) and [evaluation](../references/goal-evaluation.md). Keep the expanded record in the current task.
-- Reconcile the actual end state against the Goal and report unmet success conditions.
+- Reconcile the actual end state against the Goal and report unmet success conditions. Update the existing Goal at meaningful checkpoints using [Goal updates and lifecycle](../references/goal-lifecycle.md#update-an-existing-goal).
 
 ## Expanded criterion record (when justified)
 
@@ -35,3 +35,18 @@ Limitations / next action:
 ```
 
 Use stable IDs. Do not silently downgrade required criteria. The record supports the authoritative goal; it is not a second persistent goal.
+
+## Completion check
+
+For substantial or explicitly goal-backed work, keep this compact report in the current task. A preflight pass and a worker handoff are inputs, not final evidence. Update it at [automatic checkpoints](../references/goal-automation.md) and use the latest evidence at closure.
+
+- Goal identity and current contract revision (if tracked):
+- Local decision: completed / incomplete / blocked / cancelled
+- Native state: confirmed / unchanged / unsupported / unknown, with observed state if available
+- Applicable approval and review gates: passed / unmet
+
+| Criterion ID | Required? | State | Observed evidence | Subject and environment | Next action |
+| --- | --- | --- | --- | --- | --- |
+| C1 | yes | pending | None yet | Current integrated revision or exact diff, relevant inputs and environment | Run the criterion validator |
+
+Every required criterion needs current evidence on the integrated subject. Mark invalidated evidence stale; keep missing prerequisites blocked. Say which checks were not run and why. Use the actual host's response or readback when describing native state; a local decision is not evidence of a native update.

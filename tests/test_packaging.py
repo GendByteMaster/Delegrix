@@ -71,6 +71,27 @@ class PackageContract(unittest.TestCase):
                          "native completion cannot be confirmed", "not a test result"):
             self.assertIn(fragment, evaluation)
 
+    def test_goal_regression_scenarios_ship_with_stable_ids(self):
+        import re
+
+        guide = SKILL / "references" / "goal-regression-scenarios.md"
+        evaluation = (SKILL / "references" / "goal-evaluation.md").read_text(encoding="utf-8")
+        self.assertIn(f"]({guide.name})", evaluation)
+        self.assertTrue(guide.is_file(), "manual regression scenarios must ship")
+        ids = re.findall(r"(?m)^\| (GI-\d{3}) \|", guide.read_text(encoding="utf-8"))
+        self.assertEqual(len(ids), len(set(ids)), "scenario IDs must be unique")
+        self.assertTrue({f"GI-{n:03}" for n in range(1, 10)}.issubset(ids))
+
+    def test_goal_automation_guide_and_routing_ship(self):
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        guide_path = SKILL / "references" / "goal-automation.md"
+        self.assertIn("references/goal-automation.md", skill)
+        self.assertTrue(guide_path.is_file(), "automatic Goal guidance must ship")
+        guide = guide_path.read_text(encoding="utf-8")
+        self.assertIn("](goal-lifecycle.md#reconcile-native-updates)", guide)
+        self.assertIn("](goal-evaluation.md#completion-gate)", guide)
+        self.assertIn("## Manual acceptance scenarios", guide)
+
     def test_goal_decomposition_routing(self):
         skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         guide = (SKILL / "references" / "goal-decomposition.md").read_text(encoding="utf-8")

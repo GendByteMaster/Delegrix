@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const CLI = fileURLToPath(new URL('../bin/delegrix.js', import.meta.url));
+const PACKAGE_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 function run(cwd, ...args) {
   const r = spawnSync(process.execPath, [CLI, ...args], {cwd, encoding:'utf8'});
   return {code:r.status, output:r.stdout+r.stderr};
@@ -56,7 +57,7 @@ test('argument validation and version',()=>{
  assert.equal(run(dir,'install','--client','invalid').code,1);
  assert.equal(run(dir,'install','--client').code,1);
  assert.equal(run(dir,'unknown').code,1);
- assert.match(run(dir,'--version').output,/0\.2\.0/);
+ assert.equal(run(dir,'--version').output.trim(), PACKAGE_VERSION);
 });
 
 test('refuse nested symlink paths when refreshing or uninstalling', {skip: process.platform === 'win32'}, ()=>{
@@ -85,9 +86,9 @@ test('update refreshes a managed installation and retains unrelated files', ()=>
  const updated=run(dir,'update','--client','codex');
  assert.equal(updated.code,0,updated.output);
  assert.match(updated.output,/update/);
- assert.match(readFileSync(skill,'utf8'),/version: "0\.2\.0"/);
+ assert.ok(readFileSync(skill,'utf8').includes('version: "' + PACKAGE_VERSION + '"'));
  assert.equal(readFileSync(join(dest,'my-notes.txt'),'utf8'),'do not delete');
- assert.match(run(dir,'status','--client','codex').output,/installed v0\.2\.0/);
+ assert.ok(run(dir,'status','--client','codex').output.includes('installed v' + PACKAGE_VERSION + ' '));
  const again=run(dir,'update','--client','codex');
  assert.equal(again.code,0,again.output);
  assert.match(again.output,/up to date/);
@@ -147,5 +148,5 @@ test('update all refreshes both Codex/Cursor shared and Claude targets', ()=>{
  assert.match(result.output,/codex\+cursor/);
  assert.match(result.output,/claude/);
  for(const base of [join(dir,'.agents','skills'),join(dir,'.claude','skills')])
-   assert.match(readFileSync(join(base,'delegrix','SKILL.md'),'utf8'),/version: "0\.2\.0"/);
+   assert.ok(readFileSync(join(base,'delegrix','SKILL.md'),'utf8').includes('version: "' + PACKAGE_VERSION + '"'));
 });
