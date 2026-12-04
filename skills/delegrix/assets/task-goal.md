@@ -38,7 +38,7 @@ Use stable IDs. Do not silently downgrade required criteria. The record supports
 
 ## Completion check
 
-For substantial or explicitly goal-backed work, keep this compact report in the current task. A preflight pass and a worker handoff are inputs, not final evidence.
+For substantial or explicitly goal-backed work, keep this compact report in the current task. A preflight pass and a worker handoff are inputs, not final evidence. Update it at [automatic checkpoints](../references/goal-automation.md) and use the latest evidence at closure.
 
 - Goal identity and current contract revision (if tracked):
 - Local decision: completed / incomplete / blocked / cancelled
