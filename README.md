@@ -8,7 +8,7 @@ Delegrix does not launch subagents, supply a runtime, choose models, or grant pe
 
 ## Quick Start: Codex
 
-Requires Node.js 18+, Git, and a Codex client that supports Agent Skills. From the project where you want to use Delegrix, install the pinned release:
+Requires Node.js 18+, Git, and a Codex client that supports Agent Skills. From the project where you want to use Delegrix, install the latest published release (v0.2.0):
 
 ```bash
 npx --yes "github:GendByteMaster/Delegrix#v0.2.0" install --client codex
@@ -71,6 +71,14 @@ Use a single logical goal within the current task. Native goal creation requires
 
 A worker contributes to criteria; the primary agent verifies the integrated result. All mandatory criteria and applicable review/approval gates must pass. Default repair limits are two attempts per episode and four per goal, with stricter policies taking precedence.
 
+### Automatic mode (v0.3.0 candidate)
+
+In an active session, Delegrix reconciles the Goal after integrated work, observed tests or reviews, meaningful changes and blockers, and when work resumes. It updates affected evidence without silently changing requirements, starting another task, or granting permissions.
+
+Completion is assessed after final integration. Every required criterion needs current evidence, and all applicable review and approval gates must pass. If a native Goal operation is supported and authorized, the agent can close the active Goal without a separate completion prompt and confirms the result. Otherwise it reports only its local assessment. A conflict, unclear write result, blocker, or user hold prevents an unverified close.
+
+See the [automatic workflow](skills/delegrix/references/goal-automation.md) and [v0.3.0 draft release notes](docs/releases/v0.3.0.md) for a checkout-based trial and verification limits.
+
 ## Repository layout
 
 ```
@@ -95,6 +103,8 @@ skills/delegrix/
 │   ├── goal-decomposition.md
 │   ├── goal-evaluation.md
 │   ├── goal-recovery.md
+│   ├── goal-automation.md
+│   ├── goal-regression-scenarios.md
 │   ├── scenarios.md
 │   └── worker-contract.md
 └── scripts/
@@ -133,8 +143,9 @@ The JSON flag `authorization.explicit` is only an *assertion* written in the pla
 
 ## Status
 
-- **v0.1.0**: previous released baseline.
+- **v0.3.0**: unreleased Goal automation candidate; see the [draft release notes](docs/releases/v0.3.0.md).
 - **v0.2.0**: release with documented runtime limitations for [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2); see [release notes](docs/releases/v0.2.0.md). Full runtime acceptance remains open.
+- **v0.1.0**: previous released baseline.
 - Compatibility intent: Codex and Agent Skills-capable hosts; exact features depend on host support.
 - The pre-promotion candidate passed automated CI and two user-reported Copilot smoke scenarios, including a controlled recovery and independent review. Codex, Claude Code, Cursor and negative recovery acceptance remain open. No general production-readiness claim is made.
 
