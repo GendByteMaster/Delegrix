@@ -8,16 +8,16 @@ Delegrix does not launch subagents, supply a runtime, choose models, or grant pe
 
 ## Quick Start: Codex
 
-Requires Node.js 18+, Git, and a Codex client that supports Agent Skills. From the project where you want to use Delegrix, install the latest published release (v0.2.0):
+Requires Node.js 18+, Git, and a Codex client that supports Agent Skills. From the project where you want to use Delegrix, install the latest published release (v0.3.0):
 
 ```bash
-npx --yes "github:GendByteMaster/Delegrix#v0.2.0" install --client codex
-npx --yes "github:GendByteMaster/Delegrix#v0.2.0" status --client codex
+npx --yes "github:GendByteMaster/Delegrix#v0.3.0" install --client codex
+npx --yes "github:GendByteMaster/Delegrix#v0.3.0" status --client codex
 ```
 
-These commands install into `.agents/skills/delegrix/` in the current project. Check that `status` reports `installed v0.2.0`, restart Codex, then invoke `$delegrix`.
+These commands install into `.agents/skills/delegrix/` in the current project. Check that `status` reports `installed v0.3.0`, restart Codex, then invoke `$delegrix`.
 
-If npm blocks Git-sourced packages (for example, npm 12 reports `EALLOWGIT`), use [Git + Node.js installation](docs/releases/v0.2.0.md#alternative-git--nodejs-eallowgit). You don't need to change your npm security policy.
+If npm blocks Git-sourced packages (for example, npm 12 reports `EALLOWGIT`), use [Git + Node.js installation](#git-checkout-installation-when-npm-rejects-git-dependencies). You don't need to change your npm security policy.
 
 ## First task: document and test a CLI behavior
 
@@ -42,7 +42,7 @@ files changed, why you delegated or worked sequentially, and what the tests veri
 
 ## Compatibility
 
-Delegrix is designed for Codex and other Agent Skills-capable clients. The installer targets Codex, Claude Code, and Cursor; installing a Skill is not proof of runtime compatibility. CI covers packaging, the installer CLI, and structural preflight checks. Live acceptance in Codex, Claude Code, and Cursor remains open in [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2). See [v0.2.0 release notes](docs/releases/v0.2.0.md) for verified scope and limitations.
+Delegrix is designed for Codex and other Agent Skills-capable clients. The installer targets Codex, Claude Code, and Cursor; installing a Skill is not proof of runtime compatibility. CI covers packaging, the installer CLI, and structural preflight checks. Live acceptance in Codex, Claude Code, and Cursor remains open in [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2). See the [v0.3.0 release notes](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0) for verified scope and limitations.
 
 ## Optional integrations
 
@@ -71,13 +71,13 @@ Use a single logical goal within the current task. Native goal creation requires
 
 A worker contributes to criteria; the primary agent verifies the integrated result. All mandatory criteria and applicable review/approval gates must pass. Default repair limits are two attempts per episode and four per goal, with stricter policies taking precedence.
 
-### Automatic mode (v0.3.0 candidate)
+### Automatic mode (v0.3.0)
 
 In an active session, Delegrix reconciles the Goal after integrated work, observed tests or reviews, meaningful changes and blockers, and when work resumes. It updates affected evidence without silently changing requirements, starting another task, or granting permissions.
 
 Completion is assessed after final integration. Every required criterion needs current evidence, and all applicable review and approval gates must pass. If a native Goal operation is supported and authorized, the agent can close the active Goal without a separate completion prompt and confirms the result. Otherwise it reports only its local assessment. A conflict, unclear write result, blocker, or user hold prevents an unverified close.
 
-See the [automatic workflow](skills/delegrix/references/goal-automation.md) and [v0.3.0 draft release notes](docs/releases/v0.3.0.md) for a checkout-based trial and verification limits.
+See the [automatic workflow](skills/delegrix/references/goal-automation.md) and [v0.3.0 release notes](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0) for checkout-based installation and verification limits.
 
 ## Repository layout
 
@@ -143,7 +143,7 @@ The JSON flag `authorization.explicit` is only an *assertion* written in the pla
 
 ## Status
 
-- **v0.3.0**: unreleased Goal automation candidate; see the [draft release notes](docs/releases/v0.3.0.md).
+- **v0.3.0**: latest release, with automatic Goal checkpoints and completion; see the [release notes](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0).
 - **v0.2.0**: release with documented runtime limitations for [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2); see [release notes](docs/releases/v0.2.0.md). Full runtime acceptance remains open.
 - **v0.1.0**: previous released baseline.
 - Compatibility intent: Codex and Agent Skills-capable hosts; exact features depend on host support.
@@ -154,8 +154,8 @@ The JSON flag `authorization.explicit` is only an *assertion* written in the pla
 Use a global installation only when you want the Skill in all projects. The installer does not configure the subagent runtime or grant authorization. Install directly from GitHub without requiring npm registry publication:
 
 ```bash
-npx --yes --allow-git=all github:GendByteMaster/Delegrix install --client codex --global
-npx --yes --allow-git=all github:GendByteMaster/Delegrix status --client codex --global
+npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.3.0" install --client codex --global
+npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.3.0" status --client codex --global
 ```
 
 For a project install, omit `--global`. To use Claude Code or Cursor, select `--client claude` or `--client cursor`. `--client all` installs all clients, deduplicating shared project paths. `--dry-run` previews changes, `--force` refreshes managed files, and `uninstall` removes Delegrix files while leaving unrelated files alone. The CLI does not manage Codex subagent runtime configuration, approvals or ForgeGuard/ForgeScope workspaces.
@@ -166,17 +166,17 @@ For the previous published baseline, install reproducibly:
 npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.1.0 install --client codex --global
 ```
 
-Pin `github:GendByteMaster/Delegrix#v0.2.0` for a reproducible installation.
+Pin `github:GendByteMaster/Delegrix#v0.3.0` for a reproducible installation.
 
 After optional npm publication: `npx @gendbytemaster/delegrix install --client codex --global`.
 
 ## Git checkout installation (when npm rejects Git dependencies)
 
-If npm reports `EALLOWGIT`, leave its policy unchanged. Clone the candidate to a separate source directory and run the bundled CLI directly from the intended target project:
+If npm reports `EALLOWGIT`, leave its policy unchanged. Clone the released tag to a separate source directory and run the bundled CLI directly from the intended target project:
 
 ```powershell
 $src = Join-Path $env:TEMP ("delegrix-src-" + [guid]::NewGuid().ToString("N"))
-git clone https://github.com/GendByteMaster/Delegrix.git $src
+git clone --branch v0.3.0 --depth 1 https://github.com/GendByteMaster/Delegrix.git $src
 # Review the checkout and record the source commit before installing.
 git -C $src rev-parse HEAD
 node "$src/bin/delegrix.js" install --client codex
@@ -190,20 +190,14 @@ For an existing managed project installation, use `node "$src/bin/delegrix.js" u
 Use the `update` command to refresh an **existing** Delegrix Skill from the source package currently invoked:
 
 ```powershell
-# Latest repository default branch:
-npx --yes --allow-git=all github:GendByteMaster/Delegrix update --client codex --global
+# Update from the published v0.3.0 tag:
+npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.3.0" update --client codex --global
 
 # Preview file changes without writing:
-npx --yes --allow-git=all github:GendByteMaster/Delegrix update --client codex --global --dry-run
+npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.3.0" update --client codex --global --dry-run
 
 # Verify the installed Skill version:
-npx --yes --allow-git=all github:GendByteMaster/Delegrix status --client codex --global
-```
-
-To update from the v0.2.0 tag:
-
-```powershell
-npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.2.0" update --client codex --global
+npx --yes --allow-git=all "github:GendByteMaster/Delegrix#v0.3.0" status --client codex --global
 ```
 
 `update` verifies that the installation belongs to Delegrix, compares shipped files, refreshes changed managed files and leaves unrelated files in the Skill directory untouched. It refuses missing or unmanaged installations (use `install` for first-time setup), and refuses symbolic-link traversal. `--dry-run` previews the operation. Restart the coding-agent session after updating.
@@ -216,7 +210,7 @@ Copy the complete `skills/delegrix/` directory into `<repo>/.agents/skills/deleg
 
 ## Release process
 
-Before merging PR, verify Python checks, Node CLI tests and Windows/Linux GitHub Actions. Document outstanding runtime validation explicitly; release with unresolved runtime checks requires maintainer approval and must not claim full interoperability. On `main`, run **Create GitHub Release** (Actions → workflow_dispatch) with the tag matching approved package metadata and versioned release notes; it validates the artifact and publishes the tag and GitHub Release. Because releases created with the GitHub Actions token do not automatically trigger other GitHub Actions workflows, run **Publish npm** manually with the published tag if you want registry publication. This requires `NPM_TOKEN` to be configured. [v0.2.0 release notes](docs/releases/v0.2.0.md) · [v0.1.0 release notes](docs/releases/v0.1.0.md).
+Before merging PR, verify Python checks, Node CLI tests and Windows/Linux GitHub Actions. Document outstanding runtime validation explicitly; release with unresolved runtime checks requires maintainer approval and must not claim full interoperability. On `main`, run **Create GitHub Release** (Actions → workflow_dispatch) with the tag matching approved package metadata and versioned release notes; it validates the artifact and publishes the tag and GitHub Release. Because releases created with the GitHub Actions token do not automatically trigger other GitHub Actions workflows, run **Publish npm** manually with the published tag if you want registry publication. This requires `NPM_TOKEN` to be configured. [v0.3.0 release](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0) · [v0.2.0 release notes](docs/releases/v0.2.0.md) · [v0.1.0 release notes](docs/releases/v0.1.0.md).
 
 ## npm 12 compatibility (EALLOWGIT)
 
@@ -224,20 +218,20 @@ npm 12 denies Git-sourced packages by default. The examples use `--allow-git=all
 
 ```bash
 # Install
-npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.2.0 install --client codex --global
+npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.3.0 install --client codex --global
 # Upgrade existing installation
-npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.2.0 update --client codex --global
+npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.3.0 update --client codex --global
 # Verify installed Skill
-npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.2.0 status --client codex --global
+npx --yes --allow-git=all github:GendByteMaster/Delegrix#v0.3.0 status --client codex --global
 ```
 
 Use update only for existing managed installations. Omit `--global` for project scope; restart the agent after updating.
 
-If Git fetching is prohibited, use Git and Node.js directly (from the intended target project, with a separate source checkout):
+If npm cannot fetch Git-sourced packages, use Git and Node.js directly (from the intended target project, with a separate source checkout):
 
 ```powershell
 $src = Join-Path $env:TEMP ("delegrix-" + [guid]::NewGuid().ToString("N"))
-git clone --branch v0.2.0 --depth 1 https://github.com/GendByteMaster/Delegrix.git $src
+git clone --branch v0.3.0 --depth 1 https://github.com/GendByteMaster/Delegrix.git $src
 node "$src/bin/delegrix.js" install --client codex --global
 # For an existing installation, use instead:
 # node "$src/bin/delegrix.js" update --client codex --global
