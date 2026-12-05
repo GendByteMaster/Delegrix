@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "goal": {
+    "id": "sample-price-export",
+    "revision": "1"
+  },
+  "subject": {
+    "revision": "example-diff-2",
+    "environment": "Python 3.12 test fixture",
+    "integrated": true,
+    "description": "Integrated example CSV export change"
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "required": true,
+      "status": "passed",
+      "reason": "The integrated export test now passes.",
+      "next_action": "No action unless the verified subject changes.",
+      "evidence": {
+        "source": "pytest -q tests/test_export.py",
+        "result": "1 passed",
+        "revision": "example-diff-2",
+        "environment": "Python 3.12 test fixture"
+      },
+      "acceptance_criterion": "Round-trip a price through the CSV export"
+    },
+    {
+      "id": "C2",
+      "required": true,
+      "status": "blocked",
+      "reason": "The staging database fixture was unavailable.",
+      "next_action": "Restore the staging fixture, then rerun the integration test.",
+      "acceptance_criterion": "Verify the export against staging",
+      "kind": "external"
+    }
+  ],
+  "gates": [],
+  "holds": [],
+  "repair_history": {
+    "complete": true,
+    "per_episode_limit": 2,
+    "per_goal_limit": 4,
+    "episodes": [
+      {
+        "id": "currency-round-trip",
+        "status": "resolved",
+        "resolution_reference": "pytest -q tests/test_export.py",
+        "resolution_result": "1 passed",
+        "attempts": [
+          {
+            "id": "R1",
+            "criterion_ids": [
+              "C1"
+            ],
+            "check_ids": [
+              "export-round-trip"
+            ],
+            "failure_signature": "export-round-trip:decimal-truncated",
+            "observed_failure": "Round-trip assertion returned 12 instead of 12.50.",
+            "action": "Serialize the decimal without truncating the fractional part.",
+            "rerun_results": [
+              {
+                "check_id": "export-round-trip",
+                "status": "passed",
+                "result": "1 passed",
+                "reference": "pytest -q tests/test_export.py"
+              }
+            ],
+            "progress": {
+              "kind": "resolved",
+              "reference": "pytest -q tests/test_export.py",
+              "result": "1 passed"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
