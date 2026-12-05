@@ -45,8 +45,10 @@ For substantial or explicitly goal-backed work, keep this compact report in the 
 - Native state: confirmed / unchanged / unsupported / unknown, with observed state if available
 - Applicable approval and review gates: passed / unmet
 
-| Criterion ID | Required? | State | Observed evidence | Subject and environment | Next action |
-| --- | --- | --- | --- | --- | --- |
-| C1 | yes | pending | None yet | Current integrated revision or exact diff, relevant inputs and environment | Run the criterion validator |
+| Criterion ID | Required? | State | Observed evidence | Subject and environment | Blocking reason / kind | Next action |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 | yes | pending | None yet | Current integrated revision or exact diff, relevant inputs and environment | Verification not run | Run the criterion validator |
 
 Every required criterion needs current evidence on the integrated subject. Mark invalidated evidence stale; keep missing prerequisites blocked. Say which checks were not run and why. Use the actual host's response or readback when describing native state; a local decision is not evidence of a native update.
+
+Show all unresolved required checks and gates together. When an agent attempts a repair, retain the original result, scoped change, checks actually rerun and observed outcomes; link the attempts by criterion and check IDs. See [the checkpoint guide](../references/goal-checkpoint.md).

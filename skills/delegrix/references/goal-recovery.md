@@ -1,5 +1,7 @@
 # Goal recovery — bounded correction and revalidation
 
+For substantial or explicitly goal-backed work, extend the compact record with stable attempt/check IDs and observed reruns as described in [Goal checkpoints](goal-checkpoint.md).
+
 Apply this guidance when substantial or explicitly goal-backed work has failed, stale or blocked mandatory criteria, or a material review finding. For routine work use the same principles without extra record keeping. This is a task-local decision loop, not a scheduler, autonomous service or native goal API.
 
 ## Diagnose before repair

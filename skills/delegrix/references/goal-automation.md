@@ -1,5 +1,7 @@
 # Automatic in-session Goal updates and completion
 
+At each material checkpoint, present the criterion and gate report and reconcile any repair history using [Goal checkpoints](goal-checkpoint.md).
+
 Use this guidance for a defined substantial or explicitly goal-backed task while Delegrix is active. Reconcile progress and assess completion automatically at the checkpoints below. Respect a user request for manual closure, a hold, or cancellation. This is a rule for the primary agent's active turn, not a background worker, timer, or polling loop. It does not create a Goal or grant any authority.
 
 ## Update at meaningful checkpoints

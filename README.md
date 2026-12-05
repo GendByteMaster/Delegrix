@@ -79,6 +79,35 @@ Completion is assessed after final integration. Every required criterion needs c
 
 See the [automatic workflow](skills/delegrix/references/goal-automation.md) and [v0.3.0 release notes](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0) for checkout-based installation and verification limits.
 
+### Goal checkpoint preview (v0.4.0 work in progress)
+
+The next release is being prepared in a separate branch. The intended addition is a read-only checkpoint report that makes failed, pending, blocked, stale, and passed criteria easier to distinguish, with blocker reasons and bounded repair history. It is supporting task evidence, not a second Goal store: a host's native Goal remains authoritative for native status, and a local result never proves native closure. This preview is not part of the published v0.3.0 release.
+
+To preview v0.4.0, use a separate checkout of the candidate branch. In that checkout, install the Skill if it is not already present:
+
+```bash
+node bin/delegrix.js install --client codex
+node bin/delegrix.js status --client codex
+```
+
+If the Skill is already installed in that checkout, preview and apply the update instead:
+
+```bash
+node bin/delegrix.js update --client codex --dry-run
+node bin/delegrix.js update --client codex
+node bin/delegrix.js status --client codex
+```
+
+These project-local commands do not change the published release. The Quick Start above stays pinned to the released tag until v0.4.0 is published. See [the v0.4.0 release notes](docs/releases/v0.4.0.md) for what has and has not been verified.
+
+Try the read-only example before using it on a live Goal (Python 3.11+):
+
+```bash
+python skills/delegrix/scripts/check_goal.py skills/delegrix/assets/goal-checkpoint-example.json
+```
+
+The sample shows a passing export check after repair and a blocked staging check. It prints `closure_eligible: false`, links the blocker to `C2`, and tells you to restore the staging fixture before rerunning the test. For a live task, ask Codex to show the required checks, why each unfinished check is open, and which observed reruns followed each repair. No separate native Goal is created for the report.
+
 ## Repository layout
 
 ```
@@ -88,6 +117,7 @@ skills/delegrix/
 ├── assets/
 │   ├── worker-brief.md
 │   ├── task-goal.md
+│   ├── goal-checkpoint-example.json
 │   ├── handoff.md
 │   ├── preflight-example.json
 │   └── goal-preflight-example.json
@@ -104,15 +134,18 @@ skills/delegrix/
 │   ├── goal-evaluation.md
 │   ├── goal-recovery.md
 │   ├── goal-automation.md
+│   ├── goal-checkpoint.md
 │   ├── goal-regression-scenarios.md
 │   ├── scenarios.md
 │   └── worker-contract.md
 └── scripts/
     ├── validate.py
+    ├── check_goal.py
     └── check_plan.py
 tests/
 ├── fixtures/preflight_cases.json
 ├── test_preflight.py
+├── test_goal_checkpoint.py
 └── test_packaging.py
 .github/workflows/ci.yml
 ```
@@ -125,6 +158,8 @@ Run the offline checks (Python standard library only):
 python skills/delegrix/scripts/validate.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+For the optional v0.4.0 checkpoint evaluator, see the [worked example](#goal-checkpoint-preview-v040-work-in-progress). Local eligibility is not evidence that the native Goal was closed.
 
 GitHub Actions runs these checks on Linux and Windows with Python 3.11 and 3.13 for pushes and pull requests. The tests cover static skill packaging and **20+ deterministic preflight scenarios**: worker authorization declarations, overlapping writes, dependency cycles, project and runtime caps, replacement budgets, and ForgeScope read-only mode.
 
@@ -143,6 +178,7 @@ The JSON flag `authorization.explicit` is only an *assertion* written in the pla
 
 ## Status
 
+- **v0.4.0**: release candidate; see the [roadmap and acceptance matrix](docs/v0.4.0-roadmap.md).
 - **v0.3.0**: latest release, with automatic Goal checkpoints and completion; see the [release notes](https://github.com/GendByteMaster/Delegrix/releases/tag/v0.3.0).
 - **v0.2.0**: release with documented runtime limitations for [issue #2](https://github.com/GendByteMaster/Delegrix/issues/2); see [release notes](docs/releases/v0.2.0.md). Full runtime acceptance remains open.
 - **v0.1.0**: previous released baseline.
