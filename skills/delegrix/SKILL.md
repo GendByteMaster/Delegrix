@@ -1,13 +1,13 @@
 ---
 name: delegrix
-description: Coordinate measurable software-engineering goals and bounded AI subagent delegation with explicit authorization, evidence-based verification, and safe integration. Use for explicit goal-backed work, delegation, subagents, parallel implementation, independent review, or a multi-agent team. Auto-attempt ForgeGuard and ForgeScope on each invocation, consult EngSense for material engineering decisions, create or reuse a task-local measurable Goal, and safely delegate authorized work. Does not spawn workers, approve actions, or replace AGENTS.md.
+description: Coordinate measurable software-engineering goals and bounded AI subagent delegation with explicit authorization, evidence-based verification, and safe integration. Use for explicit goal-backed work, delegation, subagents, parallel implementation, independent review, or a multi-agent team. Auto-attempt ForgeGuard and ForgeScope on each invocation, consult EngSense for material engineering decisions, create or reuse a task-local measurable Goal, and safely delegate authorized work. Persistent Mode requires explicit opt-in. Host permissions and AGENTS.md apply.
 metadata:
   version: "0.4.0"
 ---
 
 # Delegrix — Goal-Driven Agent Orchestration
 
-Use this skill to **execute delegated work deliberately**, not to maximize worker count. The primary agent retains responsibility for the outcome and final answer. This is an instruction-only skill, not an execution service: actual spawning, cancellation, isolation, and model choice depend on the active agent runtime.
+Use this skill to **execute delegated work deliberately**. The primary agent retains responsibility for the outcome and final answer. The default workflow is instruction-only. Actual spawning, cancellation, isolation and model choice depend on the active agent runtime.
 
 ## 1. Automatic ForgeGuard / Goal / ForgeScope bootstrap
 
@@ -22,6 +22,12 @@ Use this skill to **execute delegated work deliberately**, not to maximize worke
 - See [interoperability](references/forgeguard-interop.md) and the [automatic integration workflow](references/integration-workflows.md).
 - Detect host capabilities without guessing: available spawn/stop tools, worker count and concurrency limits, worktree isolation, models, and supported reporting. A proposed worker is not a real worker until a supported tool launches it.
 - Observe instruction precedence and specific project policies. A local mandatory team size may supersede this skill's adaptive preference within the governing instruction hierarchy; do not silently drop it.
+
+### Persistent Mode requires explicit opt-in
+
+Only when the user explicitly requests Persistent Mode or continuation of an existing persistent Goal, follow the [Persistent Mode guide](references/persistent-mode.md). Use [the foreground coordinator](scripts/persistent.py) with a private, durable state path outside worker access. Reopen the same checkpoint, inspect the actual subject and reconcile outstanding attempts before continuing. Honor paused, blocked and terminal states. Keep ordinary work in the default workflow without creating files.
+
+At each material checkpoint supply fresh primary observations. Dispatch ready tasks through a trusted adapter only when authorized. Inspect handoffs before accepting them. Report local state, confirmed host state, unknown outcomes and the next unresolved check separately. Never schedule work, create a replacement Goal or promise a host restart to maintain persistence.
 
 ## 2. Decide whether delegation is worthwhile
 
@@ -67,4 +73,4 @@ See [dispatch and integration](references/dispatch-integration.md).
 
 Summarize: task-local Goal and evidence of its success, using the [completion check](assets/task-goal.md#completion-check) when the work is substantial or explicitly goal-backed; ForgeGuard/ForgeScope actual activation modes and EngSense mode/material decision when applicable, primary-agent work, authorization/scope, **workers launched vs meaningful contributors**, worker roles and verified outputs, integrated files, executed checks/results, acceptance criteria, recovery attempts, unresolved criterion IDs, and remaining risks or blockers. For solo tasks, say there were no subagents; do not imply delegation happened.
 
-For expected edge cases see [scenario checks](references/scenarios.md). Always attempt ForgeGuard and ForgeScope proactively when installed, not only when the user requests them. Apply Delegrix Goal Intelligence and installed ForgeGuard goal policy before delegation; use narrow ForgeScope review proportionally.  Keep project-level planning with the primary agent or the repository's chosen workflow; Delegrix is not a separate orchestrator runtime.
+For expected edge cases see [scenario checks](references/scenarios.md). Always attempt ForgeGuard and ForgeScope proactively when installed. Apply Delegrix Goal Intelligence and installed ForgeGuard goal policy before delegation. Use narrow ForgeScope review proportionally. Keep project-level planning with the primary agent or the repository's chosen workflow.

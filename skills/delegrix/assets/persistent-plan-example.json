@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "authorization": {
+    "explicit": true,
+    "reference": "illustrative grant only",
+    "max_workers": 2,
+    "max_concurrent": 2
+  },
+  "project": {"max_total_workers": 2},
+  "runtime": {"max_total_workers": 2},
+  "launches_so_far": 0,
+  "goal": {
+    "criteria": [{"id": "C1", "required": true}, {"id": "C2", "required": true}],
+    "coordinator_criteria": ["C1", "C2"]
+  },
+  "workers": [
+    {
+      "id": "python-review",
+      "objective": "Review the checkpoint tests for missing restart assertions.",
+      "verification": "Cite the relevant test methods and report any missing assertions.",
+      "mode": "read",
+      "read_paths": ["tests", "skills/delegrix/scripts"],
+      "write_paths": [],
+      "criterion_ids": ["C1"],
+      "depends_on": []
+    },
+    {
+      "id": "cli-review",
+      "objective": "Review CLI lifecycle coverage in this checkout.",
+      "verification": "Cite the install, status and uninstall tests and any gaps.",
+      "mode": "read",
+      "read_paths": ["test", "bin", "package.json"],
+      "write_paths": [],
+      "criterion_ids": ["C2"],
+      "depends_on": []
+    }
+  ]
+}

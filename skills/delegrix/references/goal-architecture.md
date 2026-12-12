@@ -42,7 +42,7 @@ Preserve the existing ForgeGuard-first and ForgeScope review workflow. Apply [En
 
 ## Compatibility and boundaries
 
-Codex, Claude Code and Cursor share portable instructions; native goal and worker features must be discovered on the current host rather than inferred from the client name. Keep the existing package and CLI lifecycle intact. This contract adds no native tools, runtime, scheduler, background workers, database or external permissions. Static packaging checks are not live behavior evidence.
+Codex, Claude Code and Cursor share portable instructions. Discover native Goal and worker features on the current host. Default use requires no database or scheduler. [Persistent Mode](persistent-mode.md) optionally stores supporting checkpoints on disk and calls a host adapter under explicit authorization. Static packaging checks cannot establish live host behavior.
 
 ## Design references
 

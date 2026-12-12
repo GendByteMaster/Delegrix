@@ -1,0 +1,45 @@
+{
+  "checkpoint": {
+    "schema_version": 1,
+    "goal": {"id": "delegrix-tests", "revision": "1"},
+    "subject": {
+      "revision": "example-tree-1",
+      "environment": "example-linux",
+      "description": "Delegrix checkout including local changes",
+      "integrated": true
+    },
+    "criteria": [
+      {
+        "id": "C1", "required": true, "kind": "test",
+        "acceptance_criterion": "The Python checkpoint tests pass on the integrated tree.",
+        "status": "pending", "reason": "No observed run.",
+        "next_action": "Run the checkpoint tests and inspect the result."
+      },
+      {
+        "id": "C2", "required": true, "kind": "test",
+        "acceptance_criterion": "The installer lifecycle tests pass on the same tree.",
+        "status": "pending", "reason": "No observed run.",
+        "next_action": "Run npm test and inspect the result."
+      }
+    ],
+    "gates": [
+      {
+        "id": "review", "required": true, "kind": "review",
+        "acceptance_criterion": "The primary agent has inspected the integrated result.",
+        "status": "pending", "reason": "Review outstanding.",
+        "next_action": "Inspect the diff and test artifacts."
+      }
+    ],
+    "holds": [],
+    "repair_history": {"complete": true, "episodes": []}
+  },
+  "policy": {
+    "scope": {
+      "target": "Delegrix test suite",
+      "read_paths": ["skills/delegrix", "bin", "test", "tests", "package.json"],
+      "write_paths": []
+    },
+    "constraints": ["Read-only review of this repository. No external actions."],
+    "approvals": []
+  }
+}

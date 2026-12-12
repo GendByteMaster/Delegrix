@@ -10,6 +10,8 @@
 
 ## In-flight behavior
 
+With explicit [Persistent Mode](persistent-mode.md#host-adapter), persist each launch intent before calling the adapter. On restart look up the existing request and run before dispatching new work. Never assign a fresh ID to escape an unknown outcome.
+
 - Do not pretend the skill has a queue, observer, model router, worktree tool or cancellation API. If the host lacks a capability, adapt the plan.
 - Prompt workers with bounded briefs, not generic instructions to 'finish the issue'.
 - Respect serialized dependencies; shared-contract evolution occurs before downstream edits. Require accepted upstream interface evidence before downstream dispatch; process completion alone is insufficient.

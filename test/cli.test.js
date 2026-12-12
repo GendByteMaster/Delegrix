@@ -150,3 +150,24 @@ test('update all refreshes both Codex/Cursor shared and Claude targets', ()=>{
  for(const base of [join(dir,'.agents','skills'),join(dir,'.claude','skills')])
    assert.ok(readFileSync(join(base,'delegrix','SKILL.md'),'utf8').includes('version: "' + PACKAGE_VERSION + '"'));
 });
+
+test('installing the coordinator leaves Persistent Mode off and private state untouched', () => {
+  const dir = fixture();
+  const marker = join(dir, 'goal.sqlite');
+  const skill = join(dir, '.agents', 'skills', 'delegrix');
+  assert.equal(run(dir, 'install', '--client', 'codex').code, 0);
+  for (const filename of ['scripts/persistent.py', 'scripts/persistent_store.py',
+    'scripts/persistent_workers.py', 'scripts/persistent_native.py', 'scripts/persistent_goal.py',
+    'references/persistent-mode.md', 'assets/persistent-example.json', 'assets/persistent-plan-example.json']) {
+    assert.ok(existsSync(join(skill, filename)), filename);
+  }
+  assert.ok(!existsSync(marker));
+  assert.ok(!existsSync(join(skill, 'goal.sqlite')));
+  assert.ok(!existsSync(join(dir, '.codex')));
+  writeFileSync(marker, 'private checkpoint');
+  for (const command of ['status', 'update', 'uninstall']) {
+    assert.equal(run(dir, command, '--client', 'codex').code, 0);
+    assert.equal(readFileSync(marker, 'utf8'), 'private checkpoint');
+  }
+  assert.ok(!existsSync(skill));
+});

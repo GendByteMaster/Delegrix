@@ -2,9 +2,9 @@
 
 **Give subagents clear ownership and verify their work before integrating it.**
 
-Delegrix is an instruction-only Agent Skill for coding agents. It helps the primary agent decide when to delegate, split independent work into non-overlapping scopes, and check the combined diff and test results before accepting the work.
+Delegrix is an Agent Skill for coding agents. It helps the primary agent decide when to delegate, split independent work into non-overlapping scopes, and check the combined diff and test results before accepting the work.
 
-Delegrix does not launch subagents, supply a runtime, choose models, or grant permissions. Those actions depend on the host agent and the user's authorization.
+The default workflow remains instruction-only. This checkout also includes an opt-in [Persistent Mode](#persistent-mode) for resuming one Goal. The host controls execution, isolation and permissions.
 
 ## Quick Start: Codex
 
@@ -91,6 +91,26 @@ python skills/delegrix/scripts/check_goal.py skills/delegrix/assets/goal-checkpo
 
 The sample shows a passing export check after repair and a blocked staging check. It prints `closure_eligible: false`, links the blocker to `C2`, and tells you to restore the staging fixture before rerunning the test. For a live task, ask Codex to show the required checks, why each unfinished check is open, and which observed reruns followed each repair. No separate native Goal is created for the report.
 
+## Persistent Mode
+
+Use this **unreleased checkout** for Persistent Mode. The published v0.4.0 installation above predates this feature. Installing the Skill, invoking `$delegrix`, and running the existing checkers leave persistence off.
+
+With Python 3.11+ and SQLite support, try a local example in a private directory outside the checkout.
+
+```bash
+state="$(mktemp -d)/goal.sqlite"
+helper=skills/delegrix/scripts/persistent.py
+python -B "$helper" start "$state" skills/delegrix/assets/persistent-example.json
+python -B "$helper" apply "$state" - <<'JSON'
+{"id":"pause-1","goal_id":"delegrix-tests","revision":"1","version":0,"action":"pause"}
+JSON
+python -B "$helper" status "$state"
+```
+
+Keep the path and use [the resume example](skills/delegrix/references/persistent-mode.md#pause-recover-and-resume) to continue from the first unfinished check. Choose durable, coordinator-only storage for real work. A temporary directory can disappear.
+
+The [Persistent Mode guide](skills/delegrix/references/persistent-mode.md) covers approval gates, evidence, bounded repairs, cancellation and the Python host adapter. A trusted adapter can submit dependency-ready work after checking live authorization and host support. The standalone command has no native host connection. It cannot restart Codex, keep a machine alive or guarantee multi-day execution.
+
 ## Repository layout
 
 ```
@@ -101,6 +121,8 @@ skills/delegrix/
 │   ├── worker-brief.md
 │   ├── task-goal.md
 │   ├── goal-checkpoint-example.json
+│   ├── persistent-example.json
+│   ├── persistent-plan-example.json
 │   ├── handoff.md
 │   ├── preflight-example.json
 │   └── goal-preflight-example.json
@@ -118,17 +140,27 @@ skills/delegrix/
 │   ├── goal-recovery.md
 │   ├── goal-automation.md
 │   ├── goal-checkpoint.md
+│   ├── persistent-mode.md
 │   ├── goal-regression-scenarios.md
 │   ├── scenarios.md
 │   └── worker-contract.md
 └── scripts/
     ├── validate.py
+    ├── persistent.py
+    ├── persistent_goal.py
+    ├── persistent_native.py
+    ├── persistent_store.py
+    ├── persistent_workers.py
     ├── check_goal.py
     └── check_plan.py
 tests/
 ├── fixtures/preflight_cases.json
 ├── test_preflight.py
 ├── test_goal_checkpoint.py
+├── test_persistent.py
+├── test_persistent_native.py
+├── test_persistent_workers.py
+├── persistent_support.py
 └── test_packaging.py
 .github/workflows/ci.yml
 ```
@@ -157,7 +189,7 @@ Schema v1 remains supported. Schema v2 adds goal criterion coverage; it does not
 
 The JSON flag `authorization.explicit` is only an *assertion* written in the plan: the primary agent must still verify live, scope-specific permission in the current conversation. A passing preflight checks structure, not worker behavior or actual consent. See the [interoperability guide](skills/delegrix/references/integration-workflows.md) for ForgeGuard and ForgeScope rules.
 
-**These tests do not exercise actual subagent spawning, cancellation, approval handling, or multi-agent integration.** Real Codex/runtime smoke testing remains a separate acceptance gate.
+Persistent tests exercise real local process exits, SQLite recovery and competing writes. The worker and native Goal tests use a **simulated host** for launches, authorization, control and conditional updates. Real Codex/runtime smoke testing remains a separate acceptance gate.
 
 ## Status
 

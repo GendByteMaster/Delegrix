@@ -61,6 +61,6 @@ Do not silently remove or weaken a mandatory condition. Obtain any additional ap
 3. **Apply** only the intended change with the actual authorized host operation. Use its conditional-write support if available. A separate read and unconditional write are not atomic; do not retry an unconditional write to force a conflicting revision through. If a concurrent change is known or the affected state cannot be reconciled safely, preserve it and escalate.
 4. **Confirm** with the mutation result or readback. After an ambiguous result, reread before any retry. If the intended state is already present, stop. Retry only when non-application is confirmed, the current goal still matches the expected state and the host supports a safe retry. Otherwise, report uncertainty without claiming success.
 
-This is task-local progress and host-native reconciliation when supported, not a second authority, a new persistence layer, or permission to launch work.
+In explicitly enabled [Persistent Mode](persistent-mode.md), a private checkpoint preserves this supporting context. Local pause and resume control the coordinator. Confirm effects on running workers and the native Goal separately.
 
 Use the [evidence and evaluation contract](goal-evaluation.md) before any completion decision. Targeted recovery is permitted only within existing authorization and [bounded retry rules](goal-recovery.md).
